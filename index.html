@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Color Prediction Pro Demo</title>
+
+<style>
+body {
+  font-family: Arial;
+  text-align: center;
+  background: #0f172a;
+  color: white;
+}
+
+.container {
+  margin-top: 40px;
+}
+
+.timer {
+  font-size: 40px;
+  margin: 15px;
+}
+
+.result {
+  font-size: 28px;
+  margin: 15px;
+  font-weight: bold;
+}
+
+button {
+  padding: 15px 30px;
+  font-size: 20px;
+  margin: 10px;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+button:active {
+  transform: scale(0.95);
+}
+
+.red { background: #ef4444; color: white; }
+.green { background: #22c55e; color: white; }
+
+#history {
+  max-height: 160px;
+  overflow: auto;
+  border: 1px solid #555;
+  padding: 10px;
+  width: 220px;
+  margin: 15px auto;
+  border-radius: 8px;
+  background: #020617;
+}
+</style>
+</head>
+
+<body>
+
+<audio id="clickSound" src="https://www.soundjay.com/buttons/sounds/button-16.mp3"></audio>
+
+<div class="container">
+  <h1>🔥 Color Prediction Pro</h1>
+
+  <div class="timer">Time: <span id="time">30</span></div>
+
+  <!-- progress bar -->
+  <div style="width:80%; height:10px; background:#333; margin:auto; border-radius:10px; overflow:hidden;">
+    <div id="progress" style="height:100%; width:100%; background:lime;"></div>
+  </div>
+
+  <div class="result">Result: <span id="result">Waiting...</span></div>
+
+  <div>
+    <button class="red" onclick="selectColor('RED')">RED</button>
+    <button class="green" onclick="selectColor('GREEN')">GREEN</button>
+  </div>
+
+  <h3>Your Choice: <span id="choice">None</span></h3>
+
+  <h3>History</h3>
+  <div id="history"></div>
+</div>
+
+<script>
+let timeLeft = 30;
+let userChoice = "None";
+
+function selectColor(color) {
+  userChoice = color;
+  document.getElementById("choice").innerText = color;
+  document.getElementById("clickSound").play();
+}
+
+setInterval(() => {
+  timeLeft--;
+  document.getElementById("time").innerText = timeLeft;
+
+  // progress update
+  let percent = (timeLeft / 30) * 100;
+  document.getElementById("progress").style.width = percent + "%";
+
+  if (timeLeft === 0) {
+    generateResult();
+    timeLeft = 30;
+  }
+}, 1000);
+
+function generateResult() {
+  let number = Math.floor(Math.random() * 10);
+  let color = number <= 4 ? "RED" : "GREEN";
+
+  document.getElementById("result").innerText =
+    color + " (" + number + ")";
+
+  document.getElementById("result").style.color =
+    color === "RED" ? "#ef4444" : "#22c55e";
+
+  // win/lose
+  let status = "❌ LOSE";
+  if (userChoice === color) status = "✅ WIN";
+
+  // history add
+  let historyBox = document.getElementById("history");
+  let item = document.createElement("div");
+  item.innerText = color + " (" + number + ") — " + status;
+  historyBox.prepend(item);
+}
+</script>
+
+</body>
+</html>
